@@ -15,17 +15,6 @@ services:
       retries: 3
       timeout: 5s
 
-  redis:
-    restart: always
-    container_name: project_sia.redis.local
-    image: redis:6.0
-    networks:
-      - project_sia
-    volumes:
-      - 'redis:/data'
-    healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
-
   web:
     restart: always
     container_name: project_sia.web.local
