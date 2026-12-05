@@ -1,11 +1,7 @@
 <div class="sidebar-brand d-flex align-items-center gap-2">
-    @if(!empty($companySetting->logo))
-        <img src="{{ asset('storage/' . $companySetting->logo) }}" alt="Logo" class="rounded bg-white p-1" style="height: 36px; width: 36px; object-fit: contain;">
-    @else
-        <div class="rounded bg-white text-dark d-flex align-items-center justify-content-center fw-bold" style="height: 36px; width: 36px;">
-            <i class="fas fa-calculator text-theme"></i>
-        </div>
-    @endif
+    <div class="rounded bg-white text-dark d-flex align-items-center justify-content-center fw-bold" style="height: 36px; width: 36px;">
+        <i class="fas fa-boxes text-theme"></i>
+    </div>
     <div class="overflow-hidden">
         <div class="fw-bold text-truncate">{{ $companySetting->app_name ?? 'SIAK' }}</div>
         <div class="small text-white-50 text-truncate" style="font-size: 0.72rem;">{{ $companySetting->company_name ?? 'PT Maju Sejahtera' }}</div>
@@ -17,34 +13,18 @@
         <i class="fas fa-tachometer-alt"></i> Dashboard
     </a>
 
-    <div class="sidebar-heading">Master Data</div>
-    <a href="{{ route('accounts.index') }}" class="nav-link {{ request()->routeIs('accounts.*') ? 'active' : '' }}">
-        <i class="fas fa-list-ol"></i> Daftar Akun
+    <div class="sidebar-heading">Menu Utama</div>
+    <a href="{{ route('orders.index') }}" class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
+        <i class="fas fa-shopping-cart"></i> Pesanan
     </a>
-    <a href="{{ route('settings.edit') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
-        <i class="fas fa-building"></i> Pengaturan Perusahaan
+    <a href="{{ route('payments.index') }}" class="nav-link {{ request()->routeIs('payments.*') ? 'active' : '' }}">
+        <i class="fas fa-credit-card"></i> Pembayaran
     </a>
-
-    <div class="sidebar-heading">Transaksi</div>
-    <a href="{{ route('journals.index') }}" class="nav-link {{ request()->routeIs('journals.*') ? 'active' : '' }}">
-        <i class="fas fa-book"></i> Jurnal Umum
+    <a href="{{ route('shipments.index') }}" class="nav-link {{ request()->routeIs('shipments.*') ? 'active' : '' }}">
+        <i class="fas fa-truck"></i> Pengiriman
     </a>
-
-    <div class="sidebar-heading">Laporan</div>
-    <a href="{{ route('ledger.index') }}" class="nav-link {{ request()->routeIs('ledger.*') ? 'active' : '' }}">
-        <i class="fas fa-book-open"></i> Buku Besar
-    </a>
-    <a href="{{ route('reports.trial-balance') }}" class="nav-link {{ request()->routeIs('reports.trial-balance') ? 'active' : '' }}">
-        <i class="fas fa-balance-scale"></i> Neraca Saldo
-    </a>
-    <a href="{{ route('reports.income-statement') }}" class="nav-link {{ request()->routeIs('reports.income-statement') ? 'active' : '' }}">
-        <i class="fas fa-chart-line"></i> Laba Rugi
-    </a>
-    <a href="{{ route('reports.equity-statement') }}" class="nav-link {{ request()->routeIs('reports.equity-statement') ? 'active' : '' }}">
-        <i class="fas fa-coins"></i> Perubahan Modal
-    </a>
-    <a href="{{ route('reports.balance-sheet') }}" class="nav-link {{ request()->routeIs('reports.balance-sheet') ? 'active' : '' }}">
-        <i class="fas fa-file-invoice-dollar"></i> Neraca
+    <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+        <i class="fas fa-file-alt"></i> Laporan
     </a>
 
     <div class="sidebar-heading">System</div>
