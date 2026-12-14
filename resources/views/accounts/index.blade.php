@@ -22,6 +22,7 @@
                     <th>Nama Akun</th>
                     <th>Kategori</th>
                     <th>Saldo Normal</th>
+                    <th class="text-end">Saldo Awal</th>
                     <th class="text-end" style="width: 160px;">Aksi</th>
                 </tr>
             </thead>
@@ -36,6 +37,7 @@
                                 {{ ucfirst($account->normal_balance) }}
                             </span>
                         </td>
+                        <td class="text-end">Rp {{ number_format($account->opening_balance, 0, ',', '.') }}</td>
                         <td class="text-end">
                             <a href="{{ route('accounts.edit', $account) }}" class="btn btn-sm btn-outline-warning">
                                 <i class="fas fa-edit"></i>
@@ -51,11 +53,23 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">Belum ada data akun.</td>
+                        <td colspan="6" class="text-center text-muted py-4">Belum ada data akun.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
+
+@if($totalOpeningDebit > 0 || $totalOpeningCredit > 0)
+    @if(round($totalOpeningDebit, 2) === round($totalOpeningCredit, 2))
+        <div class="alert alert-success mt-3 small">
+            <i class="fas fa-check-circle me-1"></i> Saldo Awal Seimbang: Total Debit (Rp {{ number_format($totalOpeningDebit, 0, ',', '.') }}) = Total Kredit (Rp {{ number_format($totalOpeningCredit, 0, ',', '.') }}).
+        </div>
+    @else
+        <div class="alert alert-warning mt-3 small">
+            <i class="fas fa-exclamation-triangle me-1"></i> Perhatian: Total Saldo Awal Debit (Rp {{ number_format($totalOpeningDebit, 0, ',', '.') }}) belum sama dengan Total Kredit (Rp {{ number_format($totalOpeningCredit, 0, ',', '.') }}). Pastikan keduanya seimbang agar Neraca tetap seimbang.
+        </div>
+    @endif
+@endif
 @endsection

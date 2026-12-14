@@ -55,6 +55,16 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @if((float) $selectedAccount->opening_balance != 0)
+                        <tr class="table-light">
+                            <td>-</td>
+                            <td class="fw-semibold">SALDO AWAL</td>
+                            <td>Saldo awal akun</td>
+                            <td class="text-end">{{ $selectedAccount->normal_balance === 'debit' ? 'Rp ' . number_format($selectedAccount->opening_balance, 0, ',', '.') : '-' }}</td>
+                            <td class="text-end">{{ $selectedAccount->normal_balance === 'credit' ? 'Rp ' . number_format($selectedAccount->opening_balance, 0, ',', '.') : '-' }}</td>
+                            <td class="text-end fw-semibold">Rp {{ number_format($selectedAccount->opening_balance, 0, ',', '.') }}</td>
+                        </tr>
+                    @endif
                     @forelse($mutations as $row)
                         <tr>
                             <td>{{ $row['date']->format('d/m/Y') }}</td>
@@ -65,12 +75,14 @@
                             <td class="text-end fw-semibold">Rp {{ number_format($row['balance'], 0, ',', '.') }}</td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Belum ada transaksi untuk akun ini.</td>
-                        </tr>
+                        @if((float) $selectedAccount->opening_balance == 0)
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Belum ada transaksi untuk akun ini.</td>
+                            </tr>
+                        @endif
                     @endforelse
                 </tbody>
-                @if($mutations->isNotEmpty())
+                @if($mutations->isNotEmpty() || (float) $selectedAccount->opening_balance != 0)
                     <tfoot class="table-light fw-bold">
                         <tr>
                             <td colspan="5" class="text-end">Saldo Akhir</td>

@@ -35,7 +35,7 @@
                 @error('type') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label for="normal_balance" class="form-label">Saldo Normal</label>
                 <select name="normal_balance" id="normal_balance" class="form-select @error('normal_balance') is-invalid @enderror" required>
                     <option value="">-- Pilih Saldo Normal --</option>
@@ -43,6 +43,13 @@
                     <option value="credit" {{ old('normal_balance') === 'credit' ? 'selected' : '' }}>Kredit</option>
                 </select>
                 @error('normal_balance') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="mb-4">
+                <label for="opening_balance" class="form-label">Saldo Awal (Rp)</label>
+                <input type="number" name="opening_balance" id="opening_balance" class="form-control @error('opening_balance') is-invalid @enderror" value="{{ old('opening_balance', 0) }}" min="0" step="0.01" placeholder="0">
+                <div class="form-text">Opsional. Isi 0 jika akun belum memiliki saldo awal.</div>
+                @error('opening_balance') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="d-flex gap-2">

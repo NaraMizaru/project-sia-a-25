@@ -15,7 +15,7 @@ class LedgerController extends Controller
         $selectedAccount = $selectedAccountId ? Account::find($selectedAccountId) : null;
 
         $mutations = collect();
-        $runningBalance = 0;
+        $runningBalance = $selectedAccount ? (float) $selectedAccount->opening_balance : 0;
 
         if ($selectedAccount) {
             $details = JournalDetail::with('journalEntry')

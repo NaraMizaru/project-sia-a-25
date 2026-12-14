@@ -14,6 +14,11 @@ class Account extends Model
         'name',
         'type',
         'normal_balance',
+        'opening_balance',
+    ];
+
+    protected $casts = [
+        'opening_balance' => 'decimal:2',
     ];
 
     public const TYPES = [
@@ -54,9 +59,11 @@ class Account extends Model
         $debit = (float) ($totals->total_debit ?? 0);
         $credit = (float) ($totals->total_credit ?? 0);
 
-        return $this->normal_balance === 'debit'
+        $mutationBalance = $this->normal_balance === 'debit'
             ? $debit - $credit
             : $credit - $debit;
+
+        return (float) $this->opening_balance + $mutationBalance;
     }
 
     public function getTypeLabelAttribute(): string

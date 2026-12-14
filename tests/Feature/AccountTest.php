@@ -57,4 +57,33 @@ class AccountTest extends TestCase
 
         $this->assertDatabaseHas('accounts', ['id' => $kas->id]);
     }
+
+    public function test_admin_can_create_and_update_account_with_opening_balance()
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->post(route('accounts.store'), [
+            'code' => '105',
+            'name' => 'Kas Kecil',
+            'type' => 'asset',
+            'normal_balance' => 'debit',
+            'opening_balance' => 2500000,
+        ])->assertRedirect(route('accounts.index'));
+
+        $account = Account::where('code', '105')->firstOrFail();
+        $this->assertEquals(2500000.0, (float) $account->opening_balance);
+        $this->assertEquals(2500000.0, $account->getBalance());
+
+        $this->put(route('accounts.update', $account), [
+            'code' => '105',
+            'name' => 'Kas Kecil',
+            'type' => 'asset',
+            'normal_balance' => 'debit',
+            'opening_balance' => 3000000,
+        ])->assertRedirect(route('accounts.index'));
+
+        $account->refresh();
+        $this->assertEquals(3000000.0, (float) $account->opening_balance);
+        $this->assertEquals(3000000.0, $account->getBalance());
+    }
 }

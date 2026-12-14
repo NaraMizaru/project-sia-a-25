@@ -11,8 +11,10 @@ class AccountController extends Controller
     public function index()
     {
         $accounts = Account::orderBy('code')->get();
+        $totalOpeningDebit = (float) $accounts->where('normal_balance', 'debit')->sum('opening_balance');
+        $totalOpeningCredit = (float) $accounts->where('normal_balance', 'credit')->sum('opening_balance');
 
-        return view('accounts.index', compact('accounts'));
+        return view('accounts.index', compact('accounts', 'totalOpeningDebit', 'totalOpeningCredit'));
     }
 
     public function create()
@@ -27,7 +29,10 @@ class AccountController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::in(['asset', 'liability', 'equity', 'revenue', 'expense'])],
             'normal_balance' => ['required', Rule::in(['debit', 'credit'])],
+            'opening_balance' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
 
         Account::create($validated);
 
@@ -48,7 +53,10 @@ class AccountController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::in(['asset', 'liability', 'equity', 'revenue', 'expense'])],
             'normal_balance' => ['required', Rule::in(['debit', 'credit'])],
+            'opening_balance' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
 
         $account->update($validated);
 
