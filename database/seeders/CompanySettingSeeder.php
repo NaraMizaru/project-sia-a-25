@@ -9,15 +9,17 @@ class CompanySettingSeeder extends Seeder
 {
     public function run()
     {
-        if (CompanySetting::count() === 0) {
-            CompanySetting::create([
-                'company_name' => 'PT Maju Sejahtera',
-                'app_name' => 'SIAK',
-                'address' => 'Jl. Merdeka No. 123, Jakarta',
-                'logo' => null,
-                'primary_color' => '#0d6efd',
-                'footer_text' => 'SIAK - Sistem Informasi Akuntansi Keuangan | Template Pembelajaran Laravel',
-            ]);
-        }
+        CompanySetting::updateOrCreate(
+            ['id' => 1],
+            [
+                'company_name' => 'Batagor Baber',
+                'app_name' => 'BABER APP',
+                'address' => 'Bandung, Jawa Barat',
+                'logo' => 'assets/logo.png',
+                'primary_color' => '#8B4500',
+                'default_portion_price' => 10000,
+                'footer_text' => 'BABER APP - Sistem Informasi Akuntansi Penjualan Batagor',
+            ]
+        );
     }
 }

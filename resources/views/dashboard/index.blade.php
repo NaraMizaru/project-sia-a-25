@@ -1,196 +1,77 @@
-@extends('layouts.app')
+@extends('layouts.mobile')
 
-@section('title', 'Dashboard')
+@section('title', 'Beranda')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h4 class="fw-bold mb-0">Dashboard Keuangan</h4>
-        <small class="text-muted">Ringkasan kondisi keuangan {{ $companySetting->company_name ?? 'PT Maju Sejahtera' }}</small>
+<div class="px-4 pt-5 pb-5">
+    <div class="flex justify-between items-start mb-3.5">
+        <div>
+            <div class="text-sm text-[#222222] mb-0.5">{{ $formattedDate }}</div>
+            <h1 class="text-[32px] font-bold text-[#111111] leading-tight">Beranda</h1>
+        </div>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="bg-surface border border-neutral-300 rounded-full px-3 py-1.5 font-sans text-xs text-neutral-700 hover:bg-neutral-200 cursor-pointer">
+                Keluar
+            </button>
+        </form>
     </div>
-    <a href="{{ route('journals.create') }}" class="btn btn-primary btn-sm">
-        <i class="fas fa-plus me-1"></i> Catat Jurnal
+
+    <div class="bg-brand text-white rounded-[22px] px-5 pt-4 pb-5 mb-4">
+        <div class="text-base opacity-95 mb-1.5">Pendapatan Hari Ini</div>
+        <div class="text-[38px] leading-tight mb-1.5">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</div>
+        <div class="text-base opacity-95 pl-1.5">{{ $todayPortions }} porsi terjual</div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3.5 mb-4">
+        <div class="bg-surface rounded-[20px] px-3 pt-3.5 pb-4 text-center">
+            <div class="text-[15px] tracking-wider mb-2 text-[#111111]">TUNAI</div>
+            <div class="text-2xl text-[#111111]">Rp {{ number_format($todayCash, 0, ',', '.') }}</div>
+        </div>
+        <div class="bg-surface rounded-[20px] px-3 pt-3.5 pb-4 text-center">
+            <div class="text-[15px] tracking-wider mb-2 text-[#111111]">QRIS</div>
+            <div class="text-2xl text-[#111111]">Rp {{ number_format($todayQris, 0, ',', '.') }}</div>
+        </div>
+    </div>
+
+    <div class="bg-surface rounded-[14px] px-4 py-3 flex justify-between items-center mb-4">
+        <div>
+            <div class="text-[15px] font-bold mb-1">Jurnal hari ini</div>
+            <div class="text-xs text-[#333333]">
+                Debit Rp{{ number_format($todayJournalDebit, 0, ',', '.') }} = Kredit Rp{{ number_format($todayJournalCredit, 0, ',', '.') }}
+            </div>
+        </div>
+        <div class="text-right">
+            @if($isJournalBalanced)
+                <span class="inline-block bg-successBg text-success font-sans text-[11px] font-semibold px-2.5 py-0.5 rounded-full mb-1">seimbang</span>
+            @else
+                <span class="inline-block bg-red-100 text-red-700 font-sans text-[11px] font-semibold px-2.5 py-0.5 rounded-full mb-1">tidak seimbang</span>
+            @endif
+            <a href="{{ route('journals.index') }}" class="block text-navActive text-xs hover:underline">Lihat jurnal &gt;</a>
+        </div>
+    </div>
+
+    <a href="{{ route('sales.create') }}"
+       class="block w-full bg-brand hover:bg-brandDark text-white text-center text-lg font-bold py-3.5 px-5 rounded-[18px] mb-5 transition">
+        Catat Penjualan
     </a>
-</div>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Total Aset</div>
-                        <h5 class="fw-bold mb-0 mt-1">Rp {{ number_format($totalAset, 0, ',', '.') }}</h5>
-                    </div>
-                    <div class="fs-3 text-primary"><i class="fas fa-wallet"></i></div>
-                </div>
-            </div>
+    <div class="bg-[#F8F8F8] border border-neutral-400 rounded-[18px] px-4 py-3.5">
+        <div class="flex justify-between items-center mb-2.5">
+            <div class="text-[15px] font-bold">Transaksi terakhir</div>
+            <a href="{{ route('journals.index') }}" class="text-navActive text-xs hover:underline">Lihat jurnal &gt;</a>
         </div>
-    </div>
 
-    <div class="col-sm-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Total Kewajiban</div>
-                        <h5 class="fw-bold mb-0 mt-1">Rp {{ number_format($totalKewajiban, 0, ',', '.') }}</h5>
-                    </div>
-                    <div class="fs-3 text-warning"><i class="fas fa-file-invoice"></i></div>
-                </div>
+        @forelse($recentSales as $sale)
+            <div class="flex justify-between items-center py-1 text-[15px]">
+                <span>
+                    {{ $sale->portions }} Porsi . {{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }} . {{ $sale->sold_at->format('H.i') }}
+                </span>
+                <span class="text-success font-bold">Rp {{ number_format($sale->total_amount, 0, ',', '.') }}</span>
             </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Total Modal (Ekuitas Akhir)</div>
-                        <h5 class="fw-bold mb-0 mt-1">Rp {{ number_format($totalModal, 0, ',', '.') }}</h5>
-                    </div>
-                    <div class="fs-3 text-info"><i class="fas fa-landmark"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Total Pendapatan</div>
-                        <h5 class="fw-bold mb-0 mt-1 text-success">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</h5>
-                    </div>
-                    <div class="fs-3 text-success"><i class="fas fa-arrow-trend-up"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Total Beban</div>
-                        <h5 class="fw-bold mb-0 mt-1 text-danger">Rp {{ number_format($totalBeban, 0, ',', '.') }}</h5>
-                    </div>
-                    <div class="fs-3 text-danger"><i class="fas fa-arrow-trend-down"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">{{ $labaRugi >= 0 ? 'Laba Bersih' : 'Rugi Bersih' }}</div>
-                        <h5 class="fw-bold mb-0 mt-1 {{ $labaRugi >= 0 ? 'text-success' : 'text-danger' }}">
-                            Rp {{ number_format(abs($labaRugi), 0, ',', '.') }}
-                        </h5>
-                    </div>
-                    <div class="fs-3 {{ $labaRugi >= 0 ? 'text-success' : 'text-danger' }}">
-                        <i class="fas fa-chart-pie"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-3">
-    <div class="col-lg-5">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-semibold">Ringkasan Keuangan</div>
-            <div class="card-body">
-                <canvas id="financeChart" height="220"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-7">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span class="fw-semibold">Transaksi Terbaru</span>
-                <a href="{{ route('journals.index') }}" class="btn btn-sm btn-outline-secondary">Lihat Semua</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Referensi</th>
-                            <th>Keterangan</th>
-                            <th class="text-end">Nominal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($recentJournals as $journal)
-                            <tr>
-                                <td>{{ $journal->date->format('d/m/Y') }}</td>
-                                <td>
-                                    <a href="{{ route('journals.show', $journal) }}" class="text-decoration-none fw-semibold">
-                                        {{ $journal->reference }}
-                                    </a>
-                                </td>
-                                <td>{{ \Illuminate\Support\Str::limit($journal->description, 45) }}</td>
-                                <td class="text-end">Rp {{ number_format($journal->details->sum('debit'), 0, ',', '.') }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-4">Belum ada transaksi jurnal.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        @empty
+            <div class="font-sans text-sm text-neutral-500 text-center py-2">Belum ada transaksi hari ini.</div>
+        @endforelse
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    const ctx = document.getElementById('financeChart');
-    if (ctx) {
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Aset', 'Kewajiban', 'Modal', 'Pendapatan', 'Beban'],
-                datasets: [{
-                    label: 'Nominal (Rp)',
-                    data: [
-                        {{ $totalAset }},
-                        {{ $totalKewajiban }},
-                        {{ $totalModal }},
-                        {{ $totalPendapatan }},
-                        {{ $totalBeban }}
-                    ],
-                    backgroundColor: [
-                        '#0d6efd',
-                        '#ffc107',
-                        '#0dcaf0',
-                        '#198754',
-                        '#dc3545'
-                    ],
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            }
-        });
-    }
-</script>
-@endpush

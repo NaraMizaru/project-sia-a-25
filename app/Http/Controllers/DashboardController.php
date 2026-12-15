@@ -2,39 +2,49 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Account;
 use App\Models\JournalEntry;
+use App\Models\Sale;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $accounts = Account::all();
+        $today = Carbon::today();
+        $today->locale('id');
 
-        $totalAset = $accounts->where('type', 'asset')->sum(fn ($a) => $a->getBalance());
-        $totalKewajiban = $accounts->where('type', 'liability')->sum(fn ($a) => $a->getBalance());
-        $totalPendapatan = $accounts->where('type', 'revenue')->sum(fn ($a) => $a->getBalance());
-        $totalBeban = $accounts->where('type', 'expense')->sum(fn ($a) => $a->getBalance());
-        $labaRugi = $totalPendapatan - $totalBeban;
+        $todaySalesQuery = Sale::whereDate('sold_at', $today);
 
-        $modalAwal = $accounts->where('type', 'equity')->where('normal_balance', 'credit')->sum(fn ($a) => $a->getBalance());
-        $prive = $accounts->where('type', 'equity')->where('normal_balance', 'debit')->sum(fn ($a) => $a->getBalance());
-        $totalModal = $modalAwal + $labaRugi - $prive;
+        $todayRevenue = (float) (clone $todaySalesQuery)->sum('total_amount');
+        $todayPortions = (int) (clone $todaySalesQuery)->sum('portions');
+        $todayCash = (float) (clone $todaySalesQuery)->where('payment_method', 'tunai')->sum('total_amount');
+        $todayQris = (float) (clone $todaySalesQuery)->where('payment_method', 'qris')->sum('total_amount');
 
-        $recentJournals = JournalEntry::with('details.account')
-            ->orderByDesc('date')
+        $todayEntries = JournalEntry::with('details')
+            ->whereDate('date', $today)
+            ->get();
+
+        $todayJournalDebit = (float) $todayEntries->sum(fn ($entry) => $entry->totalDebit());
+        $todayJournalCredit = (float) $todayEntries->sum(fn ($entry) => $entry->totalCredit());
+        $isJournalBalanced = abs($todayJournalDebit - $todayJournalCredit) < 0.01;
+
+        $recentSales = Sale::orderByDesc('sold_at')
             ->orderByDesc('id')
             ->limit(5)
             ->get();
 
+        $formattedDate = $today->translatedFormat('l, d F Y');
+
         return view('dashboard.index', compact(
-            'totalAset',
-            'totalKewajiban',
-            'totalModal',
-            'totalPendapatan',
-            'totalBeban',
-            'labaRugi',
-            'recentJournals'
+            'formattedDate',
+            'todayRevenue',
+            'todayPortions',
+            'todayCash',
+            'todayQris',
+            'todayJournalDebit',
+            'todayJournalCredit',
+            'isJournalBalanced',
+            'recentSales'
         ));
     }
 }

@@ -11,22 +11,31 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_is_redirected_to_login()
+    public function test_guest_is_redirected_to_welcome_from_root()
     {
         $response = $this->get('/');
 
-        $response->assertRedirect(route('login'));
+        $response->assertRedirect(route('welcome'));
     }
 
-    public function test_admin_can_login_and_logout()
+    public function test_welcome_page_renders_successfully()
+    {
+        $response = $this->get(route('welcome'));
+
+        $response->assertStatus(200);
+        $response->assertSee('LOGIN');
+    }
+
+    public function test_user_can_login_with_username_and_logout()
     {
         $user = User::factory()->create([
-            'email' => 'admin@siak.test',
+            'username' => 'anggia',
+            'email' => 'anggia@baber.test',
             'password' => Hash::make('password'),
         ]);
 
         $response = $this->post('/login', [
-            'email' => 'admin@siak.test',
+            'username' => 'anggia',
             'password' => 'password',
         ]);
 
@@ -34,7 +43,7 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
 
         $logoutResponse = $this->post('/logout');
-        $logoutResponse->assertRedirect(route('login'));
+        $logoutResponse->assertRedirect(route('welcome'));
         $this->assertGuest();
     }
 }

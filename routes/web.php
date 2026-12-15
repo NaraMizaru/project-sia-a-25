@@ -1,15 +1,14 @@
 <?php
 
-use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JournalController;
-use App\Http\Controllers\LedgerController;
 use App\Http\Controllers\ReportController;
-use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
+    Route::get('/welcome', [AuthController::class, 'showWelcome'])->name('welcome');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 });
@@ -18,18 +17,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Master Data
-    Route::resource('accounts', AccountController::class)->except(['show']);
-    Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
-    Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+    // Penjualan Tunai / QRIS
+    Route::get('/sales/create', [SaleController::class, 'create'])->name('sales.create');
+    Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
 
-    // Transaksi
-    Route::resource('journals', JournalController::class);
+    // Jurnal Umum
+    Route::resource('journals', JournalController::class)->only(['index', 'create', 'store', 'destroy']);
 
-    // Laporan
-    Route::get('/ledger', [LedgerController::class, 'index'])->name('ledger.index');
-    Route::get('/reports/trial-balance', [ReportController::class, 'trialBalance'])->name('reports.trial-balance');
-    Route::get('/reports/income-statement', [ReportController::class, 'incomeStatement'])->name('reports.income-statement');
-    Route::get('/reports/equity-statement', [ReportController::class, 'equityStatement'])->name('reports.equity-statement');
-    Route::get('/reports/balance-sheet', [ReportController::class, 'balanceSheet'])->name('reports.balance-sheet');
+    // Laporan Pendapatan
+    Route::get('/reports/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
 });

@@ -2,119 +2,119 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Account;
+use App\Models\Sale;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
-    public function trialBalance()
+    public function revenue(Request $request)
     {
-        $accounts = Account::orderBy('code')->get();
-        $rows = [];
-        $totalDebit = 0;
-        $totalCredit = 0;
-
-        foreach ($accounts as $account) {
-            $balance = $account->getBalance();
-
-            $debit = $account->normal_balance === 'debit' ? $balance : 0;
-            $credit = $account->normal_balance === 'credit' ? $balance : 0;
-
-            $totalDebit += $debit;
-            $totalCredit += $credit;
-
-            $rows[] = [
-                'code' => $account->code,
-                'name' => $account->name,
-                'debit' => $debit,
-                'credit' => $credit,
-            ];
+        $tab = $request->query('tab', 'harian');
+        if (!in_array($tab, ['harian', 'mingguan', 'bulanan'], true)) {
+            $tab = 'harian';
         }
 
-        return view('reports.trial_balance', compact('rows', 'totalDebit', 'totalCredit'));
-    }
+        $today = Carbon::today();
+        $today->locale('id');
 
-    public function incomeStatement()
-    {
-        $revenues = Account::where('type', 'revenue')->orderBy('code')->get()
-            ->map(fn ($account) => [
-                'code' => $account->code,
-                'name' => $account->name,
-                'balance' => $account->getBalance(),
-            ]);
+        $todaySales = (float) Sale::whereDate('sold_at', $today)->sum('total_amount');
 
-        $expenses = Account::where('type', 'expense')->orderBy('code')->get()
-            ->map(fn ($account) => [
-                'code' => $account->code,
-                'name' => $account->name,
-                'balance' => $account->getBalance(),
-            ]);
+        $bars = [];
+        $totalRevenue = 0;
+        $totalCash = 0;
+        $totalQris = 0;
+        $subtitle = 'Hari ini';
 
-        $totalRevenue = $revenues->sum('balance');
-        $totalExpense = $expenses->sum('balance');
-        $netIncome = $totalRevenue - $totalExpense;
+        if ($tab === 'harian') {
+            $subtitle = 'Hari ini';
+            $startOfWeek = $today->copy()->startOfWeek(Carbon::SUNDAY);
+            $endOfWeek = $startOfWeek->copy()->addDays(6)->endOfDay();
 
-        return view('reports.income_statement', compact('revenues', 'expenses', 'totalRevenue', 'totalExpense', 'netIncome'));
-    }
+            $dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            for ($i = 0; $i < 7; $i++) {
+                $d = $startOfWeek->copy()->addDays($i);
+                $val = (float) Sale::whereDate('sold_at', $d)->sum('total_amount');
+                $bars[] = [
+                    'label' => $dayNames[$i],
+                    'top_label' => null,
+                    'value' => $val,
+                ];
+            }
 
-    public function equityStatement()
-    {
-        $equityData = $this->calculateEquitySummary();
+            $totalRevenue = $todaySales;
+            $totalCash = (float) Sale::whereDate('sold_at', $today)->where('payment_method', 'tunai')->sum('total_amount');
+            $totalQris = (float) Sale::whereDate('sold_at', $today)->where('payment_method', 'qris')->sum('total_amount');
+        } elseif ($tab === 'mingguan') {
+            $subtitle = 'Minggu ini';
+            $monthStart = $today->copy()->startOfMonth();
+            $monthEnd = $today->copy()->endOfMonth();
+            $monthShort = $today->translatedFormat('M');
 
-        return view('reports.equity_statement', $equityData);
-    }
+            $weekRanges = [
+                [1, 7],
+                [8, 14],
+                [15, 21],
+                [22, $monthEnd->day],
+            ];
 
-    public function balanceSheet()
-    {
-        $assets = Account::where('type', 'asset')->orderBy('code')->get()
-            ->map(fn ($account) => [
-                'code' => $account->code,
-                'name' => $account->name,
-                'balance' => $account->getBalance(),
-            ]);
+            foreach ($weekRanges as $idx => [$startDay, $endDay]) {
+                $from = $monthStart->copy()->day($startDay)->startOfDay();
+                $to = $monthStart->copy()->day($endDay)->endOfDay();
+                $val = (float) Sale::whereBetween('sold_at', [$from, $to])->sum('total_amount');
+                $bars[] = [
+                    'label' => (string) ($idx + 1),
+                    'top_label' => $monthShort,
+                    'value' => $val,
+                ];
+            }
 
-        $liabilities = Account::where('type', 'liability')->orderBy('code')->get()
-            ->map(fn ($account) => [
-                'code' => $account->code,
-                'name' => $account->name,
-                'balance' => $account->getBalance(),
-            ]);
+            $monthSales = Sale::whereBetween('sold_at', [$monthStart->copy()->startOfDay(), $monthEnd]);
+            $totalRevenue = (float) (clone $monthSales)->sum('total_amount');
+            $totalCash = (float) (clone $monthSales)->where('payment_method', 'tunai')->sum('total_amount');
+            $totalQris = (float) (clone $monthSales)->where('payment_method', 'qris')->sum('total_amount');
+        } else {
+            $subtitle = 'Bulan ini';
+            for ($i = 6; $i >= 0; $i--) {
+                $m = $today->copy()->subMonths($i)->locale('id');
+                $val = (float) Sale::whereYear('sold_at', $m->year)
+                    ->whereMonth('sold_at', $m->month)
+                    ->sum('total_amount');
+                $bars[] = [
+                    'label' => $m->translatedFormat('M'),
+                    'top_label' => null,
+                    'value' => $val,
+                ];
+            }
 
-        $equityData = $this->calculateEquitySummary();
+            $monthSales = Sale::whereYear('sold_at', $today->year)->whereMonth('sold_at', $today->month);
+            $totalRevenue = (float) (clone $monthSales)->sum('total_amount');
+            $totalCash = (float) (clone $monthSales)->where('payment_method', 'tunai')->sum('total_amount');
+            $totalQris = (float) (clone $monthSales)->where('payment_method', 'qris')->sum('total_amount');
+        }
 
-        $totalAssets = $assets->sum('balance');
-        $totalLiabilities = $liabilities->sum('balance');
-        $totalEquity = $equityData['modalAkhir'];
-        $totalLiabilitiesAndEquity = $totalLiabilities + $totalEquity;
+        $maxBar = max(array_column($bars, 'value') ?: [0]);
+        foreach ($bars as &$bar) {
+            if ($maxBar > 0 && $bar['value'] > 0) {
+                $bar['height_pct'] = max(12, (int) round(($bar['value'] / $maxBar) * 100));
+            } else {
+                $bar['height_pct'] = 4;
+            }
+        }
+        unset($bar);
 
-        return view('reports.balance_sheet', compact(
-            'assets',
-            'liabilities',
-            'equityData',
-            'totalAssets',
-            'totalLiabilities',
-            'totalEquity',
-            'totalLiabilitiesAndEquity'
+        $methodTotal = $totalCash + $totalQris;
+        $cashPct = $methodTotal > 0 ? (int) round(($totalCash / $methodTotal) * 100) : 50;
+
+        return view('reports.revenue', compact(
+            'tab',
+            'subtitle',
+            'totalRevenue',
+            'bars',
+            'totalCash',
+            'totalQris',
+            'cashPct',
+            'todaySales'
         ));
-    }
-
-    private function calculateEquitySummary(): array
-    {
-        $modalAwal = Account::where('type', 'equity')
-            ->where('normal_balance', 'credit')
-            ->get()
-            ->sum(fn ($account) => $account->getBalance());
-
-        $prive = Account::where('type', 'equity')
-            ->where('normal_balance', 'debit')
-            ->get()
-            ->sum(fn ($account) => $account->getBalance());
-
-        $totalRevenue = Account::where('type', 'revenue')->get()->sum(fn ($a) => $a->getBalance());
-        $totalExpense = Account::where('type', 'expense')->get()->sum(fn ($a) => $a->getBalance());
-        $netIncome = $totalRevenue - $totalExpense;
-
-        $modalAkhir = $modalAwal + $netIncome - $prive;
-
-        return compact('modalAwal', 'netIncome', 'prive', 'modalAkhir');
     }
 }

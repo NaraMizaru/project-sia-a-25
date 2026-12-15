@@ -14,8 +14,8 @@ class JournalTest extends TestCase
 
     private function createAccounts(): array
     {
-        $kas = Account::create(['code' => '101', 'name' => 'Kas', 'type' => 'asset', 'normal_balance' => 'debit']);
-        $pendapatan = Account::create(['code' => '401', 'name' => 'Pendapatan Jasa', 'type' => 'revenue', 'normal_balance' => 'credit']);
+        $kas = Account::create(['code' => '111', 'name' => 'Kas', 'type' => 'asset', 'normal_balance' => 'debit']);
+        $pendapatan = Account::create(['code' => '411', 'name' => 'Pendapatan Penjualan', 'type' => 'revenue', 'normal_balance' => 'credit']);
 
         return [$kas, $pendapatan];
     }
@@ -26,12 +26,12 @@ class JournalTest extends TestCase
         [$kas, $pendapatan] = $this->createAccounts();
 
         $response = $this->post(route('journals.store'), [
-            'date' => '2026-11-19',
+            'date' => '2026-10-31',
             'reference' => 'JU-010',
-            'description' => 'Pendapatan jasa tunai',
+            'description' => 'Penjualan Batagor',
             'details' => [
-                ['account_id' => $kas->id, 'debit' => 2000000, 'credit' => 0],
-                ['account_id' => $pendapatan->id, 'debit' => 0, 'credit' => 2000000],
+                ['account_id' => $kas->id, 'debit' => 150000, 'credit' => 0],
+                ['account_id' => $pendapatan->id, 'debit' => 0, 'credit' => 150000],
             ],
         ]);
 
@@ -46,12 +46,12 @@ class JournalTest extends TestCase
         [$kas, $pendapatan] = $this->createAccounts();
 
         $response = $this->post(route('journals.store'), [
-            'date' => '2026-11-19',
+            'date' => '2026-10-31',
             'reference' => 'JU-011',
             'description' => 'Jurnal tidak seimbang',
             'details' => [
-                ['account_id' => $kas->id, 'debit' => 2000000, 'credit' => 0],
-                ['account_id' => $pendapatan->id, 'debit' => 0, 'credit' => 1500000],
+                ['account_id' => $kas->id, 'debit' => 150000, 'credit' => 0],
+                ['account_id' => $pendapatan->id, 'debit' => 0, 'credit' => 100000],
             ],
         ]);
 
@@ -65,12 +65,12 @@ class JournalTest extends TestCase
         [$kas, $pendapatan] = $this->createAccounts();
 
         $response = $this->post(route('journals.store'), [
-            'date' => '2026-11-19',
+            'date' => '2026-10-31',
             'reference' => 'JU-012',
             'description' => 'Baris ganda',
             'details' => [
-                ['account_id' => $kas->id, 'debit' => 1000000, 'credit' => 500000],
-                ['account_id' => $pendapatan->id, 'debit' => 0, 'credit' => 500000],
+                ['account_id' => $kas->id, 'debit' => 100000, 'credit' => 50000],
+                ['account_id' => $pendapatan->id, 'debit' => 0, 'credit' => 50000],
             ],
         ]);
 

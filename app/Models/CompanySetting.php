@@ -15,6 +15,7 @@ class CompanySetting extends Model
         'address',
         'logo',
         'primary_color',
+        'default_portion_price',
         'footer_text',
     ];
 }

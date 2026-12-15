@@ -23,4 +23,24 @@ class JournalEntry extends Model
     {
         return $this->hasMany(JournalDetail::class);
     }
+
+    public function sale()
+    {
+        return $this->hasOne(Sale::class);
+    }
+
+    public function totalDebit(): float
+    {
+        return (float) $this->details->sum('debit');
+    }
+
+    public function totalCredit(): float
+    {
+        return (float) $this->details->sum('credit');
+    }
+
+    public function isBalanced(): bool
+    {
+        return abs($this->totalDebit() - $this->totalCredit()) < 0.01;
+    }
 }

@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    public function showWelcome()
+    {
+        return view('auth.welcome');
+    }
+
     public function showLogin()
     {
         return view('auth.login');
@@ -15,7 +20,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['required', 'string'],
             'password' => ['required'],
         ]);
 
@@ -26,8 +31,8 @@ class AuthController extends Controller
         }
 
         return back()
-            ->withErrors(['email' => 'Email atau password tidak sesuai.'])
-            ->onlyInput('email');
+            ->withErrors(['username' => 'Username atau password tidak sesuai.'])
+            ->onlyInput('username');
     }
 
     public function logout(Request $request)
@@ -36,6 +41,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('welcome');
     }
 }

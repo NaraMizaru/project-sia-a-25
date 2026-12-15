@@ -10,14 +10,60 @@ use Illuminate\Validation\ValidationException;
 
 class JournalController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $period = $request->query('period', now()->format('Y-m'));
+        if (!preg_match('/^\d{4}-\d{2}$/', $period)) {
+            $period = now()->format('Y-m');
+        }
+
+        [$year, $month] = explode('-', $period);
+        $periodDate = \Carbon\Carbon::createFromDate((int) $year, (int) $month, 1)->locale('id');
+
         $journals = JournalEntry::with('details.account')
+            ->whereYear('date', (int) $year)
+            ->whereMonth('date', (int) $month)
             ->orderByDesc('date')
             ->orderByDesc('id')
-            ->paginate(10);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('journals.index', compact('journals'));
+        $allPeriodEntries = JournalEntry::with('details.account')
+            ->whereYear('date', (int) $year)
+            ->whereMonth('date', (int) $month)
+            ->get();
+
+        $periodTotalRevenue = (float) $allPeriodEntries->sum(function ($entry) {
+            return $entry->details
+                ->filter(fn ($d) => $d->account && $d->account->type === 'revenue')
+                ->sum('credit');
+        });
+
+        $activeDaysCount = $allPeriodEntries->pluck('date')
+            ->map(fn ($d) => $d->format('Y-m-d'))
+            ->unique()
+            ->count();
+
+        $periodLabel = $periodDate->translatedFormat('F Y');
+        $headerDate = now()->locale('id')->translatedFormat('d M Y');
+
+        $availablePeriods = collect(range(0, 5))->map(function ($i) {
+            $d = now()->subMonths($i)->locale('id');
+            return [
+                'value' => $d->format('Y-m'),
+                'label' => $d->translatedFormat('F Y'),
+            ];
+        });
+
+        return view('journals.index', compact(
+            'journals',
+            'period',
+            'periodLabel',
+            'headerDate',
+            'periodTotalRevenue',
+            'activeDaysCount',
+            'availablePeriods'
+        ));
     }
 
     public function create()
@@ -52,48 +98,6 @@ class JournalController extends Controller
         return redirect()
             ->route('journals.index')
             ->with('success', 'Jurnal umum berhasil disimpan.');
-    }
-
-    public function show(JournalEntry $journal)
-    {
-        $journal->load('details.account');
-
-        return view('journals.show', compact('journal'));
-    }
-
-    public function edit(JournalEntry $journal)
-    {
-        $journal->load('details');
-        $accounts = Account::orderBy('code')->get();
-
-        return view('journals.edit', compact('journal', 'accounts'));
-    }
-
-    public function update(Request $request, JournalEntry $journal)
-    {
-        $validated = $this->validateJournal($request);
-
-        DB::transaction(function () use ($journal, $validated) {
-            $journal->update([
-                'date' => $validated['date'],
-                'reference' => $validated['reference'],
-                'description' => $validated['description'],
-            ]);
-
-            $journal->details()->delete();
-
-            foreach ($validated['details'] as $detail) {
-                $journal->details()->create([
-                    'account_id' => $detail['account_id'],
-                    'debit' => $detail['debit'] ?? 0,
-                    'credit' => $detail['credit'] ?? 0,
-                ]);
-            }
-        });
-
-        return redirect()
-            ->route('journals.index')
-            ->with('success', 'Jurnal umum berhasil diperbarui.');
     }
 
     public function destroy(JournalEntry $journal)
