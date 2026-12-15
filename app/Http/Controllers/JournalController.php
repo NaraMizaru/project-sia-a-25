@@ -70,7 +70,7 @@ class JournalController extends Controller
     {
         $accounts = Account::orderBy('code')->get();
         $nextNumber = (JournalEntry::max('id') ?? 0) + 1;
-        $defaultReference = 'JU-' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+        $defaultReference = 'JU-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
 
         return view('journals.create', compact('accounts', 'defaultReference'));
     }
