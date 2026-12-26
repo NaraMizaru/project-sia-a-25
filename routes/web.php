@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\LedgerController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,7 @@ Route::middleware('auth')->group(function () {
 
     // Transaksi
     Route::resource('journals', JournalController::class);
+    Route::resource('sales', SaleController::class);
 
     // Laporan
     Route::get('/ledger', [LedgerController::class, 'index'])->name('ledger.index');

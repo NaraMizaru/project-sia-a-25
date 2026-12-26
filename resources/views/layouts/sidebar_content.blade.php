@@ -29,6 +29,9 @@
     <a href="{{ route('journals.index') }}" class="nav-link {{ request()->routeIs('journals.*') ? 'active' : '' }}">
         <i class="fas fa-book"></i> Jurnal Umum
     </a>
+    <a href="{{ route('sales.index') }}" class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}">
+        <i class="fas fa-cash-register"></i> Penjualan
+    </a>
 
     <div class="sidebar-heading">Laporan</div>
     <a href="{{ route('ledger.index') }}" class="nav-link {{ request()->routeIs('ledger.*') ? 'active' : '' }}">
