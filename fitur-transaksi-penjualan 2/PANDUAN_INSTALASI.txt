@@ -1,0 +1,31 @@
+====================================================
+PANDUAN PEMASANGAN FITUR TRANSAKSI PENJUALAN (SIAK)
+====================================================
+
+Fitur ini menambahkan menu "Penjualan" di bawah bagian "Transaksi"
+(penjualan tunai/transfer, preview jurnal otomatis, dan cetak nota/faktur).
+Setiap transaksi penjualan otomatis tercatat ke Jurnal Umum, Buku Besar,
+Neraca Saldo, Laba Rugi, Perubahan Modal, dan Neraca.
+
+LANGKAH PEMASANGAN:
+1. (Opsional tapi disarankan) Backup folder project Anda terlebih dahulu.
+2. Ekstrak file "fitur-transaksi-penjualan.zip".
+3. Copy semua folder & file hasil ekstrak (app, database, resources, routes)
+   ke dalam folder utama project Laravel Anda (sejajar dengan file artisan).
+   Jika muncul pertanyaan "Replace / Timpa file?", pilih "Replace / Yes to All".
+   *File PANDUAN_INSTALASI.txt tidak wajib ikut dicopy.*
+4. Buka terminal / Command Prompt di dalam folder project Laravel Anda,
+   lalu jalankan perintah berikut 1 kali:
+
+   php artisan migrate
+
+   (Jika halaman belum berubah, jalankan juga: php artisan optimize:clear)
+5. Jalankan server seperti biasa (php artisan serve), lalu buka menu:
+   Transaksi -> Penjualan
+
+Catatan:
+- Pastikan di menu "Daftar Akun" sudah ada minimal:
+  - 1 akun bertipe Aset (mis. 101 Kas / Bank)
+  - 1 akun bertipe Pendapatan (mis. 401 Pendapatan Jasa / Penjualan)
+
+Selesai! Tidak perlu mengubah kode apa pun.

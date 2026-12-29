@@ -28,7 +28,7 @@ class Sale extends Model
 
     public const PAYMENT_TYPES = [
         'cash' => 'Tunai',
-        'credit' => 'Kredit',
+        'transfer' => 'Transfer',
     ];
 
     public function debitAccount()

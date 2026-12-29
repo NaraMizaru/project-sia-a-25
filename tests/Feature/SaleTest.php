@@ -65,7 +65,7 @@ class SaleTest extends TestCase
         $this->assertEquals(1500000, (float) $entry->details->sum('credit'));
     }
 
-    public function test_credit_sale_and_show_nota_page()
+    public function test_transfer_sale_and_show_nota_page()
     {
         $this->actingAs(User::factory()->create());
         [, $piutang, $pendapatan] = $this->createAccounts();
@@ -74,11 +74,11 @@ class SaleTest extends TestCase
             'date' => '2026-12-26',
             'reference' => 'PJ-002',
             'customer_name' => 'CV Bintang',
-            'payment_type' => 'credit',
+            'payment_type' => 'transfer',
             'debit_account_id' => $piutang->id,
             'revenue_account_id' => $pendapatan->id,
             'amount' => 2500000,
-            'description' => 'Penjualan kredit produk A',
+            'description' => 'Penjualan transfer produk A',
         ])->assertRedirect(route('sales.index'));
 
         $sale = Sale::firstOrFail();
@@ -87,7 +87,7 @@ class SaleTest extends TestCase
             ->assertOk()
             ->assertSee('Nota Penjualan')
             ->assertSee('CV Bintang')
-            ->assertSee('Kredit');
+            ->assertSee('Transfer');
     }
 
     public function test_update_sale_syncs_linked_journal()
@@ -111,7 +111,7 @@ class SaleTest extends TestCase
             'date' => '2026-12-27',
             'reference' => 'PJ-003',
             'customer_name' => 'Pelanggan Baru',
-            'payment_type' => 'credit',
+            'payment_type' => 'transfer',
             'debit_account_id' => $piutang->id,
             'revenue_account_id' => $pendapatan->id,
             'amount' => 750000,
@@ -122,7 +122,7 @@ class SaleTest extends TestCase
         $entry = $sale->journalEntry()->with('details')->firstOrFail();
 
         $this->assertEquals('Pelanggan Baru', $sale->customer_name);
-        $this->assertEquals('credit', $sale->payment_type);
+        $this->assertEquals('transfer', $sale->payment_type);
         $this->assertEquals('Revisi penjualan', $entry->description);
         $this->assertEquals(750000, (float) $entry->details->sum('debit'));
         $this->assertEquals(750000, (float) $entry->details->sum('credit'));

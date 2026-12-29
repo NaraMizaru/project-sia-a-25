@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="fw-bold mb-0">Transaksi Penjualan</h4>
-        <small class="text-muted">Pencatatan penjualan tunai &amp; kredit (otomatis terhubung ke Jurnal Umum)</small>
+        <small class="text-muted">Pencatatan penjualan tunai &amp; transfer (otomatis terhubung ke Jurnal Umum)</small>
     </div>
     <a href="{{ route('sales.create') }}" class="btn btn-primary btn-sm">
         <i class="fas fa-plus me-1"></i> Tambah Penjualan
@@ -42,7 +42,7 @@
                             @if($sale->payment_type === 'cash')
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">Tunai</span>
                             @else
-                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle">Kredit</span>
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Transfer</span>
                             @endif
                         </td>
                         <td class="small">

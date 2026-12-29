@@ -32,14 +32,14 @@
         <label for="payment_type" class="form-label">Metode Pembayaran</label>
         <select name="payment_type" id="payment_type" class="form-select" required>
             <option value="cash" {{ old('payment_type', $sale->payment_type ?? 'cash') === 'cash' ? 'selected' : '' }}>Tunai</option>
-            <option value="credit" {{ old('payment_type', $sale->payment_type ?? 'cash') === 'credit' ? 'selected' : '' }}>Kredit</option>
+            <option value="transfer" {{ old('payment_type', $sale->payment_type ?? 'cash') === 'transfer' ? 'selected' : '' }}>Transfer</option>
         </select>
     </div>
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-md-4">
-        <label for="debit_account_id" class="form-label">Akun Debit (Kas / Piutang)</label>
+        <label for="debit_account_id" class="form-label">Akun Debit (Kas / Bank)</label>
         <select name="debit_account_id" id="debit_account_id" class="form-select" required>
             <option value="">-- Pilih Akun Debit --</option>
             @foreach($debitAccounts as $account)
@@ -53,7 +53,7 @@
                 </option>
             @endforeach
         </select>
-        <div class="form-text">Tunai umumnya ke <em>Kas</em>, Kredit ke <em>Piutang Usaha</em>.</div>
+        <div class="form-text">Tunai umumnya ke <em>Kas</em>, Transfer umumnya ke <em>Bank / Kas</em>.</div>
     </div>
     <div class="col-md-4">
         <label for="revenue_account_id" class="form-label">Akun Kredit (Penjualan / Pendapatan)</label>
@@ -128,11 +128,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function autoSelectDebitAccount() {
-        const keyword = paymentType.value === 'credit' ? 'piutang' : 'kas';
-        const match = Array.from(debitSelect.options).find(opt => {
-            const name = opt.getAttribute('data-name') || '';
-            return name.includes(keyword);
-        });
+        const keywords = paymentType.value === 'transfer' ? ['bank', 'kas'] : ['kas'];
+        let match = null;
+        for (const keyword of keywords) {
+            match = Array.from(debitSelect.options).find(opt => {
+                const name = opt.getAttribute('data-name') || '';
+                return name.includes(keyword);
+            });
+            if (match) break;
+        }
         if (match) {
             debitSelect.value = match.value;
         }

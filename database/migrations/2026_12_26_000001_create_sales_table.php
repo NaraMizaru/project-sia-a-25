@@ -13,7 +13,7 @@ class CreateSalesTable extends Migration
             $table->date('date');
             $table->string('reference', 50)->unique();
             $table->string('customer_name');
-            $table->enum('payment_type', ['cash', 'credit'])->default('cash');
+            $table->enum('payment_type', ['cash', 'transfer'])->default('cash');
             $table->foreignId('debit_account_id')
                 ->constrained('accounts')
                 ->restrictOnDelete();

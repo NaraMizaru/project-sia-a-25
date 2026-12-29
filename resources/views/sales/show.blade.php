@@ -42,7 +42,7 @@
             </div>
             <div class="col-md-6 text-md-end mt-3 mt-md-0">
                 <div class="text-muted small">Metode Pembayaran:</div>
-                <span class="badge {{ $sale->payment_type === 'cash' ? 'bg-success' : 'bg-warning text-dark' }}">
+                <span class="badge {{ $sale->payment_type === 'cash' ? 'bg-success' : 'bg-info text-dark' }}">
                     {{ $sale->payment_type_label }}
                 </span>
             </div>
